@@ -1,83 +1,38 @@
-# 📊 YouTube Subscriber Counter
+# YouTube Subscriber Counter
 
-A sleek and modern real-time web application to fetch and display **live subscriber counts** for any YouTube channel using just a username, handle, or channel ID.
+A lightweight web app that fetches and displays live subscriber counts for any public YouTube channel by handle (`@handle`), channel ID (`UC...`), or legacy username. Auto-refreshes every 30 seconds.
 
-## 🖼️ Live Demo
+**Live demo:** [youtube-subscriber-site-heet.s3-website.ap-south-1.amazonaws.com](http://youtube-subscriber-site-heet.s3-website.ap-south-1.amazonaws.com/)
 
-🚀 **[Click here to use the app →](http://youtube-subscriber-site-heet.s3-website.ap-south-1.amazonaws.com/)**  
-*(Best viewed on desktop)*
+## Architecture
 
----
+```
+Static Frontend (index.html on AWS S3)
+        │  GET ?username=<handle|id|name>
+        ▼
+AWS API Gateway ──▶ AWS Lambda (lambda/lambda_function.py)
+                            │
+                            ▼
+                    YouTube Data API v3
+```
 
-## ⚙️ Tech Stack
+## Project structure
 
-| Frontend     | Backend      | APIs              | Hosting       |
-|--------------|--------------|-------------------|----------------|
-| HTML, CSS, JS| AWS Lambda   | YouTube Data API  | AWS S3 (Static Website) |
-| Responsive UI| API Gateway  |                   |                |
-
----
-
-## ✨ Features
-
-✅ Real-time subscriber count for any public YouTube channel  
-✅ Input support for: Any Youtube Channel Name/URL/ Channel I'D
-✅ Auto-refresh every 30 seconds  
-✅ Mobile-responsive & modern gradient UI  
-✅ Spinner & error messages with graceful UX handling
-
----
-
-## 📁 Project Structure
-
+```
 youtube-subscriber-counter/
-│
-├── index.html # Fully responsive frontend UI
+├── index.html                  # Frontend UI (HTML/CSS/JS, 30s auto-refresh)
 ├── lambda/
-│ └── lambda_function.py # AWS Lambda backend logic
-└── README.md # This file
+│   └── lambda_function.py      # AWS Lambda handler calling YouTube Data API v3
+└── README.md
+```
 
-## 🧠 How It Works
+## Setup
 
-1. User enters a YouTube handle/username/ID in the form.
-2. JavaScript sends a `GET` request to an **AWS API Gateway endpoint**.
-3. That endpoint triggers a **Lambda function** which:
-   - Parses the username
-   - Requests subscriber data from **YouTube Data API v3**
-   - Sends back the response (channel name, subscribers, thumbnail, etc.)
-4. Frontend displays it beautifully — live & auto-refreshing.
+1. Create a YouTube Data API v3 key in Google Cloud Console.
+2. Deploy `lambda/lambda_function.py` to AWS Lambda (Python 3.11+ with the `requests` package) and set the `YOUTUBE_API_KEY` environment variable.
+3. Attach an HTTP/REST API Gateway trigger pointing to the Lambda function.
+4. Update the fetch URL in `index.html` with your API Gateway endpoint and host `index.html` on S3 (or open it locally in a browser).
 
----
+## License
 
-## 🔐 API Notes
-
-- The backend uses the **YouTube Data API v3**, which requires an API Key.
-- It handles:
-  - Channel by Username
-  - Channel by ID
-  - Channel by Custom Handle (starts with `@`)
-- Error-handled responses for invalid inputs or API failures.
-
----
-
-## 🧑‍💻 Author
-
-**Heet Nagoriya**  
-🔗 [GitHub Profile](https://github.com/heetnagoriya)  
-📧 [Email](heetnagoriya@gmail.com) 
-💼 Passionate about Backend Engineering, AWS, and building full-stack solutions.
-
----
-
-## 💡 Future Improvements (Optional)
-
-- Add search history with local storage
-- Support dark/light theme switch
-- Deploy backend as container (for cold start optimization)
-- Add charts showing subscriber growth
-
----
-
-## 🙌 Support
-
-If you liked this project, please ⭐️ the repository to support it!
+MIT
